@@ -45,11 +45,28 @@ class CustomerRepository
 	public function countAll(): int
 	{
 		$sql = "
-        SELECT COUNT(*)
-        FROM customers c
-        JOIN users u ON c.id_user = u.id
-    ";
+			SELECT COUNT(*)
+			FROM customers c
+			JOIN users u ON c.id_user = u.id
+		";
 
 		return (int) $this->pdo->query($sql)->fetchColumn();
+	}
+
+	public function findCustomerById(int $id): ?array {
+		$sql = "
+			SELECT
+				c.id, u.nom, u.prenom, u.email, u.telephone, c.addresse
+			FROM customers c
+			JOIN users u ON c.id_user = u.id
+			WHERE c.id = :id
+		";
+
+		$stmt = $this->pdo->prepare($sql);
+		$stmt->bindValue(':id', $id, PDO::PARAM_INT);
+		$stmt->execute();
+		$customer = $stmt->fetch(PDO::FETCH_ASSOC);
+
+		return $customer === false ? null : $customer;
 	}
 }

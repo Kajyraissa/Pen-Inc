@@ -21,4 +21,6 @@ class CustomerService
 			'totalPages' => $totalPage,
 		];
 	}
+
+	public function getCustomer(int $id) {	return $this->repo->findCustomerById($id); }
 }

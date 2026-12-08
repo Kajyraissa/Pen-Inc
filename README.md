@@ -6,7 +6,7 @@
 
 ## Prérequis
 - PHP 7.x
-- MySQL
+- SQLite
 - Apache (XAMPP/WAMP/MAMP)
 - FlightPHP installé (recommandé via Composer)
 
@@ -29,9 +29,9 @@ sqlite3 database/pen-inc.sqlite < database/schema.sql
 sqlite3 database/pen-inc.sqlite < database/seed.sql
 ```
 
-## Lancement (XAMPP)
+## Lancement
 - Placez le projet dans `htdocs/` (ou équivalent).
-- Accès : `php -S localhost:8000 -t public public/index`
+- Accès (via terminal) : `php -S localhost:8000 -t public public/index`
 
 ## Routes
 - GET  /register                 -> page formulaire

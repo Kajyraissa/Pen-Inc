@@ -2,9 +2,17 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
-$currentPage = $page ?? 1;
+$currentPage = (int) ($page ?? 1);
+$totalPages = (int) ($totalPages ?? 1);
 ?>
-
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des clients</title>
+  <link rel="stylesheet" href="/flight-mvc-validation-skeleton/public/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
 <h1>Liste des clients</h1>
 
 <?php if (empty($customers)): ?>
@@ -41,25 +49,27 @@ $currentPage = $page ?? 1;
         <ul class="pagination">
             <?php if ($currentPage > 1): ?>
                 <li>
-                    <a href="/customers?page=<?= $page - 1 ?>">Précédent</a>
+                    <a href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a>
                 </li>
             <?php endif; ?>
 
-            <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+            <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
                 <li>
-                    <?php if ($page === $page): ?>
-                        <span aria-current="page"><?= $page ?></span>
+                    <?php if ($pageNumber === $currentPage): ?>
+                        <span aria-current="page"><?= $pageNumber ?></span>
                     <?php else: ?>
-                        <a href="/customers?page=<?= $page ?>"><?= $page ?></a>
+                        <a href="/customers?page=<?= $pageNumber ?>"><?= $pageNumber ?></a>
                     <?php endif; ?>
                 </li>
             <?php endfor; ?>
 
-            <?php if ($page < $totalPages): ?>
+            <?php if ($currentPage < $totalPages): ?>
                 <li>
-                    <a href="/customers?page=<?= $page + 1 ?>">Suivant</a>
+                    <a href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a>
                 </li>
             <?php endif; ?>
         </ul>
     </nav>
 <?php endif; ?>
+</body>
+</html>
