@@ -2,11 +2,58 @@
 class AuthController {
 
   public static function showRegister() {
+    if (Auth::check()) {
+      Flight::redirect('/dashboard');
+      return;
+    }
+
     Flight::render('auth/register', [
       'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
       'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
       'success' => false
     ]);
+  }
+
+  public static function showLogin() {
+    if (Auth::check()) {
+      Flight::redirect('/dashboard');
+      return;
+    }
+
+    Flight::render('auth/login', [
+      'email' => '',
+      'error' => ''
+    ]);
+  }
+
+  public static function login() {
+    if (Auth::check()) {
+      Flight::redirect('/dashboard');
+      return;
+    }
+
+    $req = Flight::request();
+    $email = strtolower(trim((string)($req->data->email ?? '')));
+    $password = (string)($req->data->password ?? '');
+
+    $repo = new UserRepository(Flight::db());
+    $user = $repo->findByEmail($email);
+
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+      Flight::render('auth/login', [
+        'email' => $email,
+        'error' => 'Email ou mot de passe incorrect.'
+      ]);
+      return;
+    }
+
+    Auth::login($user);
+    Flight::redirect('/dashboard');
+  }
+
+  public static function logout() {
+    Auth::logout();
+    Flight::redirect('/login');
   }
 
   public static function validateRegisterAjax() {

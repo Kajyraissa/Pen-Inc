@@ -9,10 +9,24 @@ class UserRepository {
     return (bool)$st->fetchColumn();
   }
 
+  public function findByEmail($email) {
+    $st = $this->pdo->prepare("
+      SELECT u.id, u.nom, u.prenom, u.email, u.password_hash,
+             u.id_role, r.libelle AS role_name
+      FROM users u
+      LEFT JOIN roles r ON r.id = u.id_role
+      WHERE u.email = ?
+      LIMIT 1
+    ");
+    $st->execute([(string)$email]);
+    $user = $st->fetch(PDO::FETCH_ASSOC);
+    return $user ?: null;
+  }
+
   public function create($nom, $prenom, $email, $hash, $telephone) {
     $st = $this->pdo->prepare("
-      INSERT INTO users(nom, prenom, email, password_hash, telephone)
-      VALUES(?,?,?,?,?)
+      INSERT INTO users(nom, prenom, email, password_hash, telephone, id_role)
+      VALUES(?,?,?,?,?,1)
     ");
     $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
     return $this->pdo->lastInsertId();
