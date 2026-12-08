@@ -5,7 +5,7 @@ BEGIN TRANSACTION;
 -- Password users: Demo123!
 INSERT OR IGNORE INTO roles (id, libelle) VALUES
 	(1, 'Utilisateur'),
-    (2, 'Gestionnaire')
+    (2, 'Gestionnaire'),
 	(3, 'Administrateur');
 
 INSERT OR IGNORE INTO users (id, nom, prenom, email, password_hash, telephone, id_role) VALUES

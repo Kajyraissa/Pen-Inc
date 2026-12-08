@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   telephone TEXT(20),
-  id_role INTEGER NOT NULL DEFAULT ,
+  id_role INTEGER NOT NULL DEFAULT '1',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_role) REFERENCES roles(id)
 );
