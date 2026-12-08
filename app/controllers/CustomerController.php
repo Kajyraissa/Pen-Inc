@@ -2,19 +2,22 @@
 class CustomerController {
 
 	public static function index(): void {
-		try {
-			$pdo = Flight::db();
-			$repository = new CustomerRepository($pdo);
-			$service = new CustomerService($repository);
-			
-			$customers = $service->listCustomers();
+    try {
+        $page = filter_var(
+            Flight::request()->query->page ?? 1,
+            FILTER_VALIDATE_INT
+        );
 
-			Flight::render('users/list', [
-				'customers' => $customers
-			]);
-		} catch (Throwable $exception) {
-			error_log($exception);
-			Flight::halt(500, 'Erreur lors de la récupération des clients.');
-		}
-	}
+        $page = ($page !== false && $page > 0) ? $page : 1;
+
+        $repository = new CustomerRepository(Flight::db());
+        $service = new CustomerService($repository);
+        $pagination = $service->getCustomerPage($page);
+
+        Flight::render('users/list', $pagination);
+    } catch (Throwable $exception) {
+        error_log($exception);
+        Flight::halt(500, 'Erreur lors de la récupération des clients.');
+    }
+}
 }

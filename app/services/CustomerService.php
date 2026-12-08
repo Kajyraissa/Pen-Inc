@@ -5,8 +5,20 @@ class CustomerService
 
 	public function __construct(CustomerRepository $repo) { $this->repo = $repo; }
 
-	public function listCustomers(): array
-	{
-		return $this->repo->findAll();
+	public function listCustomers(): array { return $this->repo->findAll(); }
+
+	public function getCustomerPage(int $pageNb, int $nbParPage = 10): array {
+		$totalNb = $this->repo->countAll();
+		$totalPage = max(1, (int) ceil($totalNb / $nbParPage));
+
+		$page = min(max(1, $pageNb), $totalPage);
+		$offset = ($page - 1) * $nbParPage;
+
+		return [
+			'customers' => $this->repo->findPage($nbParPage, $offset),
+			'totalNb' => $totalNb,
+			'page' => $page,
+			'totalPages' => $totalPage,
+		];
 	}
 }
