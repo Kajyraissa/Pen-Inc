@@ -28,4 +28,12 @@ class CustomerService
 		$passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
 		return $this->repo->createCustomer($values, $passwordHash);
 	}
+
+	public function updateCustomer(int $id, array $values): void {
+		$this->repo->updateCustomer($id, $values);
+	}
+
+	public function deleteCustomer(int $id): bool {
+		return $this->repo->deleteCustomer($id);
+	}
 }

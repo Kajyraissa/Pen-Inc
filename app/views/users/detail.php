@@ -31,6 +31,10 @@ $escape = static function ($value): string {
             <strong class="col-sm-3">Adresse</strong>
             <p class="col-sm-9"><?= $escape($customer['addresse']) ?: '—' ?></p>
         </div>
+        <?php if (Auth::hasRole([2, 3])): ?>
+            <a class="btn btn-primary" href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier le client</a>
+            <a class="btn btn-outline-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer le client</a>
+        <?php endif; ?>
         <a class="btn btn-outline-primary" href="/customers">Retour à la liste des clients</a>
     </main>
 </body>

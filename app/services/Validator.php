@@ -5,7 +5,12 @@ class Validator {
     return preg_replace('/\s+/', '', trim((string)$tel));
   }
 
-  public static function validateRegister(array $input, UserRepository $repo = null) {
+  public static function validateRegister(
+    array $input,
+    UserRepository $repo = null,
+    ?int $excludeUserId = null,
+    bool $requirePassword = true
+  ) {
     $errors = [
       'nom' => '', 'prenom' => '', 'email' => '',
       'password' => '', 'confirm_password' => '', 'telephone' => ''
@@ -28,10 +33,10 @@ class Validator {
     elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL))
       $errors['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
 
-    if (strlen($password) < 8) $errors['password'] = "Le mot de passe doit contenir au moins 8 caractères.";
+    if ($requirePassword && strlen($password) < 8) $errors['password'] = "Le mot de passe doit contenir au moins 8 caractères.";
 
-    if (strlen($confirm) < 8) $errors['confirm_password'] = "Veuillez confirmer le mot de passe (min 8 caractères).";
-    elseif ($password !== $confirm) {
+    if ($requirePassword && strlen($confirm) < 8) $errors['confirm_password'] = "Veuillez confirmer le mot de passe (min 8 caractères).";
+    elseif ($requirePassword && $password !== $confirm) {
       $errors['confirm_password'] = "Les mots de passe ne correspondent pas.";
       if ($errors['password'] === '') $errors['password'] = "Vérifiez le mot de passe et sa confirmation.";
     }
@@ -40,7 +45,7 @@ class Validator {
     if (strlen($tel) < 8 || strlen($tel) > 15) $errors['telephone'] = "Le téléphone doit contenir entre 8 et 15 chiffres.";
     elseif (!preg_match('/^[0-9]+$/', $tel)) $errors['telephone'] = "Le téléphone ne doit contenir que des chiffres.";
 
-    if ($repo && $errors['email'] === '' && $repo->emailExists($values['email'])) {
+    if ($repo && $errors['email'] === '' && $repo->emailExists($values['email'], $excludeUserId)) {
       $errors['email'] = "Cet email est déjà utilisé.";
     }
 
@@ -50,8 +55,13 @@ class Validator {
     return ['ok' => $ok, 'errors' => $errors, 'values' => $values];
   }
 
-  public static function validateCustomer(array $input, UserRepository $repo = null) {
-    $result = self::validateRegister($input, $repo);
+  public static function validateCustomer(
+    array $input,
+    UserRepository $repo = null,
+    ?int $excludeUserId = null,
+    bool $requirePassword = true
+  ) {
+    $result = self::validateRegister($input, $repo, $excludeUserId, $requirePassword);
     $address = trim((string)($input['addresse'] ?? ''));
     $result['values']['addresse'] = $address;
     $result['errors']['addresse'] = '';

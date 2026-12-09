@@ -3,9 +3,18 @@ class UserRepository {
   private $pdo;
   public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
-  public function emailExists($email) {
-    $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email=? LIMIT 1");
-    $st->execute([(string)$email]);
+  public function emailExists($email, ?int $excludeUserId = null) {
+    $sql = "SELECT 1 FROM users WHERE email = ?";
+    $params = [(string) $email];
+
+    if ($excludeUserId !== null) {
+      $sql .= " AND id != ?";
+      $params[] = $excludeUserId;
+    }
+
+    $sql .= " LIMIT 1";
+    $st = $this->pdo->prepare($sql);
+    $st->execute($params);
     return (bool)$st->fetchColumn();
   }
 
