@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS product (
   description TEXT,
   id_category INTEGER NOT NULL,
   prix DECIMAL(10,2) NOT NULL CHECK (prix > 0),
-  stock INTEGER NOT NULL CHECK (stock >= 0),
+  stock INTEGER NOT NULL CHECK (stock > 0),
   FOREIGN KEY (id_category) REFERENCES category(id)
 );
 

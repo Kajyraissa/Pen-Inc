@@ -2,64 +2,87 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
-$currentPage = $page ?? 1;
+$currentPage = (int) ($page ?? 1);
+$totalPages = (int) ($totalPages ?? 1);
+$authUser = Auth::user();
 ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liste des clients</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
 
-<h1>Liste des clients</h1>
-
-<?php if (empty($customers)): ?>
-    <p>Aucun client pour le moment.</p>
-<?php else: ?>
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col">Nom</th>
-                    <th scope="col">Prénom</th>
-                    <th scope="col">Adresse e-mail</th>
-                    <th scope="col">Téléphone</th>
-                    <th scope="col">Adresse</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($customers as $customer): ?>
-                    <tr>
-                        <td><?= $escape($customer['nom'] ?? '') ?></td>
-                        <td><?= $escape($customer['prenom'] ?? '') ?></td>
-                        <td><?= $escape($customer['email'] ?? '') ?></td>
-                        <td><?= $escape($customer['telephone'] ?? '') ?: '—' ?></td>
-                        <td><?= $escape($customer['addresse'] ?? '') ?: '—' ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+<nav class="navbar navbar-expand navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/customers">Pen Inc</a>
+    <div class="ms-auto d-flex align-items-center gap-3 text-white">
+      <span><?= $escape($authUser['user_name'] ?? '') ?>
+        <small class="text-white-50">(<?= $escape($authUser['user_role_name'] ?? '') ?>)</small></span>
+      <a class="btn btn-sm btn-outline-light" href="/dashboard">Tableau de bord</a>
+      <a class="btn btn-sm btn-danger" href="/logout">Déconnexion</a>
     </div>
-<?php endif; ?>
+  </div>
+</nav>
 
-<?php if ($totalPages > 1): ?>
+<div class="container mt-4">
+  <h1 class="h3 mb-3">Liste des clients</h1>
+
+  <?php if (empty($customers)): ?>
+    <p>Aucun client pour le moment.</p>
+  <?php else: ?>
+    <div class="table-responsive">
+      <table class="table table-striped bg-white">
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Prénom</th>
+            <th scope="col">Adresse e-mail</th>
+            <th scope="col">Téléphone</th>
+            <th scope="col">Adresse</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($customers as $customer): ?>
+            <tr>
+              <td><?= $escape($customer['nom'] ?? '') ?></td>
+              <td><?= $escape($customer['prenom'] ?? '') ?></td>
+              <td><?= $escape($customer['email'] ?? '') ?></td>
+              <td><?= $escape($customer['telephone'] ?? '') ?: '—' ?></td>
+              <td><?= $escape($customer['addresse'] ?? '') ?: '—' ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+
+  <?php if ($totalPages > 1): ?>
     <nav aria-label="Pagination des clients">
-        <ul class="pagination">
-            <?php if ($currentPage > 1): ?>
-                <li>
-                    <a href="/customers?page=<?= $page - 1 ?>">Précédent</a>
-                </li>
-            <?php endif; ?>
+      <ul class="pagination">
+        <?php if ($currentPage > 1): ?>
+          <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a></li>
+        <?php endif; ?>
 
-            <?php for ($page = 1; $page <= $totalPages; $page++): ?>
-                <li>
-                    <?php if ($page === $page): ?>
-                        <span aria-current="page"><?= $page ?></span>
-                    <?php else: ?>
-                        <a href="/customers?page=<?= $page ?>"><?= $page ?></a>
-                    <?php endif; ?>
-                </li>
-            <?php endfor; ?>
-
-            <?php if ($page < $totalPages): ?>
-                <li>
-                    <a href="/customers?page=<?= $page + 1 ?>">Suivant</a>
-                </li>
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+          <li class="page-item <?= $i === $currentPage ? 'active' : '' ?>">
+            <?php if ($i === $currentPage): ?>
+              <span class="page-link" aria-current="page"><?= $i ?></span>
+            <?php else: ?>
+              <a class="page-link" href="/customers?page=<?= $i ?>"><?= $i ?></a>
             <?php endif; ?>
-        </ul>
+          </li>
+        <?php endfor; ?>
+
+        <?php if ($currentPage < $totalPages): ?>
+          <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a></li>
+        <?php endif; ?>
+      </ul>
     </nav>
-<?php endif; ?>
+  <?php endif; ?>
+</div>
+</body>
+</html>

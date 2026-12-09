@@ -1,43 +1,21 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
+# Pen-Inc – FlightPHP + SQLite
 
-## Objectif
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
-
-## Prérequis
-- PHP 7.x
-- MySQL
-- Apache (XAMPP/WAMP/MAMP)
-- FlightPHP installé (recommandé via Composer)
-
-## Installation Flight (option Composer)
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
+## Lancement (PHP 8+, extension `pdo_sqlite` requise)
 ```bash
-composer install
+php -S localhost:8000 -t public public/index.php
 ```
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
+Puis ouvrir http://localhost:8000 (important : le dossier `public/` doit être la racine du site).
 
-## Configuration DB
-1) Créer la base et la table : `database/schema.sql`
-2) Configurer l’accès DB : `app/config.php`
+## Comptes de test (mot de passe : `Demo123!`)
+| Email | Rôle |
+|---|---|
+| admin@gmail.com | 3 – Administrateur (tout) |
+| learasoa@gmail.com | 2 – Gestionnaire (+ /reports, /settings) |
+| petit@gmail.com | 1 – Utilisateur (pages de base) |
 
-*Si base n'est pas encore initialisé*
-3) Initialiser la base et insérer les données test
-```bash
-sqlite3 database/pen-inc.sqlite < database/schema.sql
-sqlite3 database/pen-inc.sqlite < database/seed.sql
-```
-
-## Lancement (XAMPP)
-- Placez le projet dans `htdocs/` (ou équivalent).
-- Accès : `php -S localhost:8000 -t public public/index`
-
-## Routes
-- GET  /register                 -> page formulaire
-- POST /register                 -> inscription (revalide + insert)
-- POST /api/validate/register     -> validation AJAX (JSON)
-
-## Notes pédagogiques
-- AJAX améliore l’UX.
-- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
+## Fonctionnalités
+- Inscription (`/register`) avec validation AJAX + revalidation serveur, rôle 1 par défaut
+- Connexion (`/login`) avec `password_hash` / `password_verify`
+- Déconnexion (`/logout`)
+- Pages protégées par rôle (`Auth::requireRole`) : /users, /security = admin ; /reports, /settings = gestionnaire+admin ; 403 sinon
+- Menu filtré selon le rôle

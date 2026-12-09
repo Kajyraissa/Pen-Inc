@@ -1,3 +1,6 @@
 <?php
-define('DB_PATH', __DIR__ . '/../database/pen-inc.sqlite');
-define('DB_DSN', 'sqlite:' . DB_PATH);
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'pen-inc');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_CHARSET', 'utf8mb4');

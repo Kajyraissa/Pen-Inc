@@ -35,8 +35,8 @@ class CustomerRepository
 		";
 
 		$stmt = $this->pdo->prepare($sql);
-		$stmt->bindValue(':limit', $limit);
-		$stmt->bindValue(':offset', $offset);
+		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
