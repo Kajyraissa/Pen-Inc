@@ -5,12 +5,7 @@ class Validator {
     return preg_replace('/\s+/', '', trim((string)$tel));
   }
 
-  public static function validateRegister(
-    array $input,
-    UserRepository $repo = null,
-    ?int $excludeUserId = null,
-    bool $requirePassword = true
-  ) {
+  public static function validateRegister(array $input, ?UserRepository $repo = null) {
     $errors = [
       'nom' => '', 'prenom' => '', 'email' => '',
       'password' => '', 'confirm_password' => '', 'telephone' => ''

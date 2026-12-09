@@ -35,6 +35,8 @@ class Auth
 
     public static function requireLogin()
     {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         if (!self::check()) {
             Flight::redirect('/login');
             exit;
@@ -47,7 +49,7 @@ class Auth
 
         if (!self::hasRole($roles)) {
             http_response_code(403);
-            echo 'Accès refusé : vous n’avez pas les droits nécessaires.';
+            Flight::render('auth/403');
             exit;
         }
     }

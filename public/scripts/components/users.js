@@ -634,11 +634,11 @@ document.addEventListener('alpine:init', () => {
       
       this.results = [
         { title: 'Dashboard', url: '/', type: 'page' },
-        { title: 'Users', url: '/users.html', type: 'page' },
-        { title: 'Settings', url: '/settings.html', type: 'page' },
-        { title: 'Analytics', url: '/analytics.html', type: 'page' },
-        { title: 'Security', url: '/security.html', type: 'page' },
-        { title: 'Help', url: '/help.html', type: 'page' }
+        { title: 'Users', url: '/users', type: 'page' },
+        { title: 'Settings', url: '/settings', type: 'page' },
+        { title: 'Analytics', url: '/analytics', type: 'page' },
+        { title: 'Security', url: '/security', type: 'page' },
+        { title: 'Help', url: '/help', type: 'page' }
       ].filter(item => 
         item.title.toLowerCase().includes(this.query.toLowerCase())
       );

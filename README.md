@@ -1,43 +1,58 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
-
-## Objectif
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
+# Pen-Inc – FlightPHP + SQLite
 
 ## Prérequis
-- PHP 7.x
-- SQLite
-- Apache (XAMPP/WAMP/MAMP)
-- FlightPHP installé (recommandé via Composer)
+- PHP 8+
+- Extension PHP `pdo_sqlite`
+- Composer
+- SQLite3
 
-## Installation Flight (option Composer)
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
+## Installation
 ```bash
 composer install
-```
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
-
-## Configuration DB
-1) Créer la base et la table : `database/schema.sql`
-2) Configurer l’accès DB : `app/config.php`
-
-*Si base n'est pas encore initialisé*
-3) Initialiser la base et insérer les données test
-```bash
 sqlite3 database/pen-inc.sqlite < database/schema.sql
 sqlite3 database/pen-inc.sqlite < database/seed.sql
 ```
 
 ## Lancement
-- Placez le projet dans `htdocs/` (ou équivalent).
-- Accès (via terminal) : `php -S localhost:8000 -t public public/index`
+Depuis la racine du projet :
+```bash
+php -S localhost:8000 -t public public/index.php
+```
 
-## Routes
-- GET  /register                 -> page formulaire
-- POST /register                 -> inscription (revalide + insert)
-- POST /api/validate/register     -> validation AJAX (JSON)
+Puis ouvrir :
+```text
+http://localhost:8000
+```
 
-## Notes pédagogiques
-- AJAX améliore l’UX.
-- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
+## Comptes de test
+Mot de passe commun : `Demo123!`
+
+| Email | Rôle |
+|---|---|
+| admin@gmail.com | 3 – Administrateur |
+| learasoa@gmail.com | 2 – Gestionnaire |
+| petit@gmail.com | 1 – Utilisateur |
+| doe@yahoo.com | 1 – Utilisateur |
+
+## Fonctionnalités
+- Inscription avec validation AJAX et revalidation côté serveur.
+- Connexion avec `password_hash()` et `password_verify()`.
+- Déconnexion avec destruction de la session.
+- Protection des pages selon les rôles.
+- Gestion des clients avec pagination.
+- `/users` et `/security` réservés aux administrateurs.
+- `/reports` et `/settings` réservés aux gestionnaires et administrateurs.
+
+## Routes principales
+- `GET /register` : formulaire d'inscription.
+- `POST /register` : inscription.
+- `POST /api/validate/register` : validation AJAX.
+- `GET /login` : formulaire de connexion.
+- `POST /login` : connexion.
+- `GET /logout` : déconnexion.
+- `GET /customers` : liste des clients.
+- `GET /customers/new` : création d’un client.
+- `POST /customers` : enregistrement d’un client.
+- `GET /customers/@id` : détail d’un client.
+
+La sécurité reste vérifiée côté serveur : les contrôles ne doivent jamais reposer uniquement sur l’affichage du menu ou des boutons.

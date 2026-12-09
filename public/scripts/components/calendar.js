@@ -677,9 +677,9 @@ document.addEventListener('alpine:init', () => {
       // Simulate search results
       if (this.query.length > 2) {
         this.results = [
-          { title: 'Team Meeting', url: '/calendar.html', type: 'Event' },
-          { title: 'Calendar Settings', url: '/settings.html', type: 'Page' },
-          { title: 'Project Timeline', url: '/calendar.html', type: 'Event' }
+          { title: 'Team Meeting', url: '/calendar', type: 'Event' },
+          { title: 'Calendar Settings', url: '/settings', type: 'Page' },
+          { title: 'Project Timeline', url: '/calendar', type: 'Event' }
         ].filter(item => 
           item.title.toLowerCase().includes(this.query.toLowerCase())
         );

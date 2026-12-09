@@ -4,16 +4,38 @@ $escape = static function ($value): string {
 };
 $currentPage = (int) ($page ?? 1);
 $totalPages = (int) ($totalPages ?? 1);
+$authUser = Auth::user();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liste des clients</title>
-  <link rel="stylesheet" href="/flight-mvc-validation-skeleton/public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
-<body class="bg-light">
-<h1>Liste des clients</h1>
+<body class="bg-light"> 
+<nav class="navbar navbar-expand navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/customers">Pen Inc</a>
+    <div class="ms-auto d-flex align-items-center gap-3 text-white">
+      <span><?= $escape($authUser['user_name'] ?? '') ?>
+        <small class="text-white-50">(<?= $escape($authUser['user_role_name'] ?? '') ?>)</small></span>
+      <a class="btn btn-sm btn-outline-light" href="/dashboard">Tableau de bord</a>
+      <a class="btn btn-sm btn-danger" href="/logout">Déconnexion</a>
+    </div>
+  </div>
+</nav>
+ 
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Liste des clients</h1>
+    <?php if (Auth::hasRole([2, 3])): ?>
+      <a class="btn btn-primary" href="/customers/new">Ajouter un client</a>
+    <?php endif; ?>
+  </div>
+ 
+  <h1>Liste des clients</h1>
 <?php if (Auth::hasRole([2, 3])): ?>
     <p><a class="btn btn-primary" href="/customers/new">Ajouter un client</a></p>
 <?php endif; ?>
@@ -53,35 +75,32 @@ $totalPages = (int) ($totalPages ?? 1);
                 <?php endforeach; ?>
             </tbody>
         </table>
-    </div>
-<?php endif; ?>
-
-<?php if ($totalPages > 1): ?>
+  <?php endif; ?>
+ 
+  <?php if ($totalPages > 1): ?>
     <nav aria-label="Pagination des clients">
-        <ul class="pagination">
-            <?php if ($currentPage > 1): ?>
-                <li>
-                    <a href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a>
-                </li>
+      <ul class="pagination">
+        <?php if ($currentPage > 1): ?>
+          <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a></li>
+        <?php endif; ?>
+ 
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+          <li class="page-item <?= $i === $currentPage ? 'active' : '' ?>">
+            <?php if ($i === $currentPage): ?>
+              <span class="page-link" aria-current="page"><?= $i ?></span>
+            <?php else: ?>
+              <a class="page-link" href="/customers?page=<?= $i ?>"><?= $i ?></a>
             <?php endif; ?>
-
-            <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
-                <li>
-                    <?php if ($pageNumber === $currentPage): ?>
-                        <span aria-current="page"><?= $pageNumber ?></span>
-                    <?php else: ?>
-                        <a href="/customers?page=<?= $pageNumber ?>"><?= $pageNumber ?></a>
-                    <?php endif; ?>
-                </li>
-            <?php endfor; ?>
-
-            <?php if ($currentPage < $totalPages): ?>
-                <li>
-                    <a href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a>
-                </li>
-            <?php endif; ?>
-        </ul>
+          </li>
+        <?php endfor; ?>
+ 
+        <?php if ($currentPage < $totalPages): ?>
+          <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a></li>
+        <?php endif; ?>
+      </ul>
     </nav>
-<?php endif; ?>
+  <?php endif; ?>
+</div>
 </body>
 </html>
+ 
