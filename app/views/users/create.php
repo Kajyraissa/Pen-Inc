@@ -1,0 +1,66 @@
+<?php
+$escape = static function ($value): string {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+$invalidClass = static function (string $field) use ($errors): string {
+    return ($errors[$field] ?? '') !== '' ? ' is-invalid' : '';
+};
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajouter un client</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body>
+    <main class="container py-4">
+        <h1 class="mb-4">Ajouter un client</h1>
+
+        <form method="post" action="/customers" novalidate>
+            <?php foreach (['nom' => 'Nom', 'prenom' => 'Prénom', 'email' => 'Adresse e-mail', 'telephone' => 'Téléphone', 'addresse' => 'Adresse'] as $field => $label): ?>
+                <div class="mb-3">
+                    <label class="form-label" for="<?= $escape($field) ?>"><?= $escape($label) ?></label>
+                    <input
+                        class="form-control<?= $invalidClass($field) ?>"
+                        id="<?= $escape($field) ?>"
+                        name="<?= $escape($field) ?>"
+                        value="<?= $escape($values[$field] ?? '') ?>"
+                        <?= $field === 'email' ? 'type="email"' : 'type="text"' ?>
+                        <?= $field === 'addresse' ? 'maxlength="255"' : '' ?>
+                    >
+                    <div class="invalid-feedback"><?= $escape($errors[$field] ?? '') ?></div>
+                </div>
+            <?php endforeach; ?>
+
+            <div class="mb-3">
+                <label class="form-label" for="password">Mot de passe du compte</label>
+                <input
+                    class="form-control<?= $invalidClass('password') ?>"
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                >
+                <div class="invalid-feedback"><?= $escape($errors['password'] ?? '') ?></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="confirm_password">Confirmer le mot de passe</label>
+                <input
+                    class="form-control<?= $invalidClass('confirm_password') ?>"
+                    id="confirm_password"
+                    name="confirm_password"
+                    type="password"
+                    autocomplete="new-password"
+                >
+                <div class="invalid-feedback"><?= $escape($errors['confirm_password'] ?? '') ?></div>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Créer le client</button>
+            <a class="btn btn-outline-secondary" href="/customers">Annuler</a>
+        </form>
+    </main>
+</body>
+</html>

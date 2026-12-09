@@ -15,7 +15,7 @@ $authUser = Auth::user();
   <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
-
+ 
 <nav class="navbar navbar-expand navbar-dark bg-dark">
   <div class="container">
     <a class="navbar-brand" href="/customers">Pen Inc</a>
@@ -27,10 +27,15 @@ $authUser = Auth::user();
     </div>
   </div>
 </nav>
-
+ 
 <div class="container mt-4">
-  <h1 class="h3 mb-3">Liste des clients</h1>
-
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Liste des clients</h1>
+    <?php if (Auth::hasRole([2, 3])): ?>
+      <a class="btn btn-primary" href="/customers/new">Ajouter un client</a>
+    <?php endif; ?>
+  </div>
+ 
   <?php if (empty($customers)): ?>
     <p>Aucun client pour le moment.</p>
   <?php else: ?>
@@ -59,14 +64,14 @@ $authUser = Auth::user();
       </table>
     </div>
   <?php endif; ?>
-
+ 
   <?php if ($totalPages > 1): ?>
     <nav aria-label="Pagination des clients">
       <ul class="pagination">
         <?php if ($currentPage > 1): ?>
           <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a></li>
         <?php endif; ?>
-
+ 
         <?php for ($i = 1; $i <= $totalPages; $i++): ?>
           <li class="page-item <?= $i === $currentPage ? 'active' : '' ?>">
             <?php if ($i === $currentPage): ?>
@@ -76,7 +81,7 @@ $authUser = Auth::user();
             <?php endif; ?>
           </li>
         <?php endfor; ?>
-
+ 
         <?php if ($currentPage < $totalPages): ?>
           <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a></li>
         <?php endif; ?>
@@ -86,3 +91,4 @@ $authUser = Auth::user();
 </div>
 </body>
 </html>
+ 

@@ -21,4 +21,11 @@ class CustomerService
 			'totalPages' => $totalPage,
 		];
 	}
+
+	public function getCustomer(int $id) {	return $this->repo->findCustomerById($id); }
+
+	public function createCustomer(array $values, string $plainPassword): int {
+		$passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+		return $this->repo->createCustomer($values, $passwordHash);
+	}
 }
