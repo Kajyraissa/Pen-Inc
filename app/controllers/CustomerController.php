@@ -1,6 +1,47 @@
 <?php
 class CustomerController {
 
+	public static function showCreate() {
+		Auth::requireRole([2, 3]);
+		Flight::render('users/create', self::createFormData());
+	}
+
+	public static function create() {
+		Auth::requireRole([2, 3]);
+
+		$req = Flight::request();
+		$input = [
+			'nom' => $req->data->nom ?? '',
+			'prenom' => $req->data->prenom ?? '',
+			'email' => $req->data->email ?? '',
+			'password' => $req->data->password ?? '',
+			'confirm_password' => $req->data->confirm_password ?? '',
+			'telephone' => $req->data->telephone ?? '',
+			'addresse' => $req->data->addresse ?? '',
+		];
+
+		try {
+			$pdo = Flight::db();
+			$userRepository = new UserRepository($pdo);
+			$result = Validator::validateCustomer($input, $userRepository);
+
+			if (!$result['ok']) {
+				Flight::render('users/create', [
+					'values' => $result['values'],
+					'errors' => $result['errors'],
+				]);
+				return;
+			}
+
+			$service = new CustomerService(new CustomerRepository($pdo));
+			$service->createCustomer($result['values'], (string) $input['password']);
+			Flight::redirect('/customers');
+		} catch (Throwable $exception) {
+			error_log($exception);
+			Flight::halt(500, 'Erreur lors de la création du client.');
+		}
+	}
+
 	public static function index() {
 		try {
 			$page = filter_var(
@@ -57,5 +98,26 @@ class CustomerController {
 			'backUrl' => '/customers',
 			'backLabel' => 'Retour à la liste des clients',
 		]);
+	}
+
+	private static function createFormData(): array {
+		return [
+			'values' => [
+				'nom' => '',
+				'prenom' => '',
+				'email' => '',
+				'telephone' => '',
+				'addresse' => '',
+			],
+			'errors' => [
+				'nom' => '',
+				'prenom' => '',
+				'email' => '',
+				'password' => '',
+				'confirm_password' => '',
+				'telephone' => '',
+				'addresse' => '',
+			],
+		];
 	}
 }

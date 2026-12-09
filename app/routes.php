@@ -13,6 +13,8 @@ Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
 
 Flight::route('GET /customers', ['CustomerController', 'index']);
+Flight::route('GET /customers/new', ['CustomerController', 'showCreate']);
+Flight::route('POST /customers', ['CustomerController', 'create']);
 Flight::route('GET /customers/@id', ['CustomerController', 'customerDetail']);
 
 Flight::route('GET /register', ['AuthController', 'showRegister']);

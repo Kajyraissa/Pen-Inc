@@ -14,6 +14,9 @@ $totalPages = (int) ($totalPages ?? 1);
 </head>
 <body class="bg-light">
 <h1>Liste des clients</h1>
+<?php if (Auth::hasRole([2, 3])): ?>
+    <p><a class="btn btn-primary" href="/customers/new">Ajouter un client</a></p>
+<?php endif; ?>
 
 <?php if (empty($customers)): ?>
     <p>Aucun client pour le moment.</p>

@@ -49,4 +49,18 @@ class Validator {
 
     return ['ok' => $ok, 'errors' => $errors, 'values' => $values];
   }
+
+  public static function validateCustomer(array $input, UserRepository $repo = null) {
+    $result = self::validateRegister($input, $repo);
+    $address = trim((string)($input['addresse'] ?? ''));
+    $result['values']['addresse'] = $address;
+    $result['errors']['addresse'] = '';
+
+    if (mb_strlen($address) > 255) {
+      $result['errors']['addresse'] = "L'adresse ne doit pas dépasser 255 caractères.";
+      $result['ok'] = false;
+    }
+
+    return $result;
+  }
 }
