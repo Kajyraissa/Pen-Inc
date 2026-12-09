@@ -30,6 +30,9 @@ $totalPages = (int) ($totalPages ?? 1);
                     <th scope="col">Adresse e-mail</th>
                     <th scope="col">Téléphone</th>
                     <th scope="col">Adresse</th>
+                    <?php if (Auth::hasRole([2, 3])): ?>
+                        <th scope="col">Actions</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -40,6 +43,12 @@ $totalPages = (int) ($totalPages ?? 1);
                         <td><?= $escape($customer['email'] ?? '') ?></td>
                         <td><?= $escape($customer['telephone'] ?? '') ?: '—' ?></td>
                         <td><?= $escape($customer['addresse'] ?? '') ?: '—' ?></td>
+                        <?php if (Auth::hasRole([2, 3])): ?>
+                            <td>
+                                <a href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
+                                <a class="text-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
