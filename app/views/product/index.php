@@ -40,9 +40,10 @@ $escape = static function ($value): string {
 
         <section class="section products-section">
             <div class="section-heading">
-                <div>
+                <div><span class="section-kicker">Recommandations</span>
                     <h2>Nos produits</h2>
                 </div>
+                <a class="text-link" href="/products/list">Voir plus de produits</a>
             </div>
             <?php if (empty($products)): ?>
                 <h1>Aucun produits trouvé</h1>

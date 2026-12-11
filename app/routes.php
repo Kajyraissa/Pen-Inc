@@ -34,6 +34,7 @@ Flight::route('POST /login', ['AuthController', 'login']);
 Flight::route('GET /logout', ['AuthController', 'logout']);
 
 Flight::route('GET /products', ['ProductController', 'index']);
+Flight::route('GET /products/list', ['ProductController', 'liste']);
  
 Flight::route('GET /', function () {
     Flight::redirect('/products');

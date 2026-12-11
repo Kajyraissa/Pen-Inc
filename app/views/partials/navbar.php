@@ -75,7 +75,7 @@ $escape = static function ($value): string {
                 <?php endif; ?>
             </ul>
         </div>
-        <a href="#coups-de-coeur">Nos produits</a>
+        <a href="/products/list">Nos produits</a>
     </div>
 
     <div class="header-actions">
