@@ -14,9 +14,11 @@ $backLabel = $backLabel ?? 'Retour à l’accueil';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $escape($title) ?> | Pen &amp; Inc</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <?php require __DIR__ . '/../partials/navbar.php'; ?>
+    <main class="container app-main app-error text-center py-5">
         <section class="text-center" aria-labelledby="error-title">
             <p class="display-1 fw-bold text-primary">404</p>
             <h1 id="error-title" class="h2 mb-3"><?= $escape($title) ?></h1>
@@ -26,5 +28,6 @@ $backLabel = $backLabel ?? 'Retour à l’accueil';
             </a>
         </section>
     </main>
+    <?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

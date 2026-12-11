@@ -1,6 +1,8 @@
 <?php
 class CustomerController {
 	public static function index() {
+		Auth::requireLogin();
+
 		try {
 			$page = filter_var(
 				Flight::request()->query->page ?? 1,
@@ -21,6 +23,8 @@ class CustomerController {
 	}
 
 	public static function customerDetail($id) {
+		Auth::requireLogin();
+
 		$customerId = filter_var($id, FILTER_VALIDATE_INT, [
 			'options' => ['min_range' => 1],
 		]);

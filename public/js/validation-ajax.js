@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
       applyServerResult(data);
 
       if (data.ok) {
-        setStatus("success", "Validation OK ✅ Envoi en cours...");
+        setStatus("success", "Validation OK. Envoi en cours...");
         form.submit();
       } else {
         setStatus("danger", "Veuillez corriger les erreurs.");

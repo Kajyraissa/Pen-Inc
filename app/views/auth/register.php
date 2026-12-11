@@ -6,10 +6,13 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inscription</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-light">
+<?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container mt-5">
   <div class="row justify-content-center">
     <div class="col-md-6">
@@ -18,7 +21,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
         <div class="card-body">
 
           <?php if (!empty($success)): ?>
-            <div class="alert alert-success">Inscription réussie ✅</div>
+            <div class="alert alert-success"><span class="icon-check" aria-hidden="true"></span> Inscription réussie</div>
           <?php endif; ?>
 
           <form id="registerForm" method="post" action="/register" novalidate>
@@ -70,5 +73,6 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
     </div>
   </div>
 </div>
+<?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

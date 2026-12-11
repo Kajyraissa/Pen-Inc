@@ -33,6 +33,11 @@ class Auth
         return $roleId !== null && in_array($roleId, array_map('intval', $roles), true);
     }
 
+    public static function landingPath(): string
+    {
+        return self::hasRole([2, 3]) ? '/customers' : '/index';
+    }
+
     public static function requireLogin()
     {
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');

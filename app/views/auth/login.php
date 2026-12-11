@@ -6,8 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Connexion</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-light">
+<?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container mt-5">
   <div class="row justify-content-center">
     <div class="col-md-5">
@@ -40,5 +42,6 @@
     </div>
   </div>
 </div>
+<?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

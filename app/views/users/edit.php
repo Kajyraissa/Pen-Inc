@@ -13,12 +13,14 @@ $invalidClass = static function (string $field) use ($errors): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Modifier un client</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="container py-4">
+    <?php require __DIR__ . '/../partials/navbar.php'; ?>
+    <main class="container app-main py-4">
         <h1 class="mb-4">Modifier un client</h1>
 
-        <form method="post" action="/customers/<?= (int) $customerId ?>/edit" novalidate>
+        <form class="app-form" method="post" action="/customers/<?= (int) $customerId ?>/edit" novalidate>
             <?php foreach (['nom' => 'Nom', 'prenom' => 'Prénom', 'email' => 'Adresse e-mail', 'telephone' => 'Téléphone', 'addresse' => 'Adresse'] as $field => $label): ?>
                 <div class="mb-3">
                     <label class="form-label" for="<?= $escape($field) ?>"><?= $escape($label) ?></label>
@@ -38,5 +40,6 @@ $invalidClass = static function (string $field) use ($errors): string {
             <a class="btn btn-outline-secondary" href="/customers/<?= (int) $customerId ?>">Annuler</a>
         </form>
     </main>
+    <?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

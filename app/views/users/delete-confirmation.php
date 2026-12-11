@@ -10,9 +10,11 @@ $escape = static function ($value): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Confirmer la suppression</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="container py-4">
+    <?php require __DIR__ . '/../partials/navbar.php'; ?>
+    <main class="container app-main py-4">
         <h1 class="mb-4">Confirmer la suppression</h1>
 
         <?php if (!empty($error)): ?>
@@ -30,5 +32,6 @@ $escape = static function ($value): string {
 
         <a class="btn btn-outline-secondary mt-3" href="/customers/<?= (int) $customer['id'] ?>">Annuler</a>
     </main>
+    <?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

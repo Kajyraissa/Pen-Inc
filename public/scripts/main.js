@@ -83,13 +83,13 @@ class AdminApp {
       this.initAlpine();
 
       this.isInitialized = true;
-      console.log('🚀 Admin App initialized successfully');
+      console.log('Admin App initialized successfully');
 
       // Show initialization complete notification
       this.notificationManager.show('Application loaded successfully!', 'success');
 
     } catch (error) {
-      console.error('❌ Failed to initialize Admin App:', error);
+      console.error('Failed to initialize Admin App:', error);
     }
   }
 
@@ -197,7 +197,7 @@ class AdminApp {
     try {
       // Dynamically load the forms component script (it self-registers with Alpine)
       await import('./components/forms.js');
-      console.log('📝 Forms page script loaded successfully');
+      console.log('Forms page script loaded successfully');
     } catch (error) {
       console.warn('Forms components not available:', error);
     }
@@ -206,7 +206,7 @@ class AdminApp {
   async initUsersPage() {
     try {
       await import('./components/users.js');
-      console.log('👥 Users page script loaded successfully');
+      console.log('Users page script loaded successfully');
     } catch (error) {
       console.error('Failed to load users page script:', error);
     }
@@ -215,7 +215,7 @@ class AdminApp {
   async initAnalyticsPage() {
     try {
       await import('./components/analytics.js');
-      console.log('📊 Analytics page script loaded successfully');
+      console.log('Analytics page script loaded successfully');
     } catch (error) {
       console.error('Failed to load analytics page script:', error);
     }
@@ -224,7 +224,7 @@ class AdminApp {
   async initProductsPage() {
     try {
       await import('./components/products.js');
-      console.log('📦 Products page script loaded successfully');
+      console.log('Products page script loaded successfully');
     } catch (error) {
       console.error('Failed to load products page script:', error);
     }
@@ -233,7 +233,7 @@ class AdminApp {
   async initOrdersPage() {
     try {
       await import('./components/orders.js');
-      console.log('🛒 Orders page script loaded successfully');
+      console.log('Orders page script loaded successfully');
     } catch (error) {
       console.error('Failed to load orders page script:', error);
     }
@@ -242,7 +242,7 @@ class AdminApp {
   async initReportsPage() {
     try {
       await import('./components/reports.js');
-      console.log('📊 Reports page script loaded successfully');
+      console.log('Reports page script loaded successfully');
     } catch (error) {
       console.error('Failed to load reports page script:', error);
     }
@@ -251,7 +251,7 @@ class AdminApp {
   async initMessagesPage() {
     try {
       await import('./components/messages.js');
-      console.log('💬 Messages page script loaded successfully');
+      console.log('Messages page script loaded successfully');
     } catch (error) {
       console.error('Failed to load messages page script:', error);
     }
@@ -260,7 +260,7 @@ class AdminApp {
   async initCalendarPage() {
     try {
       await import('./components/calendar.js');
-      console.log('📅 Calendar page script loaded successfully');
+      console.log('Calendar page script loaded successfully');
     } catch (error) {
       console.error('Failed to load calendar page script:', error);
     }
@@ -269,7 +269,7 @@ class AdminApp {
   async initSettingsPage() {
     try {
       await import('./components/settings.js');
-      console.log('⚙️ Settings page script loaded successfully');
+      console.log('Settings page script loaded successfully');
     } catch (error) {
       console.error('Failed to load settings page script:', error);
     }
@@ -278,7 +278,7 @@ class AdminApp {
   async initSecurityPage() {
     try {
       await import('./components/security.js');
-      console.log('🔒 Security page script loaded successfully');
+      console.log('Security page script loaded successfully');
     } catch (error) {
       console.error('Failed to load security page script:', error);
     }
@@ -287,7 +287,7 @@ class AdminApp {
   async initFilesPage() {
     try {
       await import('./components/files.js');
-      console.log('📁 Files page script loaded successfully');
+      console.log('Files page script loaded successfully');
     } catch (error) {
       console.error('Failed to load files page script:', error);
     }
@@ -296,7 +296,7 @@ class AdminApp {
   async initHelpPage() {
     try {
       await import('./components/help.js');
-      console.log('❓ Help page script loaded successfully');
+      console.log('Help page script loaded successfully');
     } catch (error) {
       console.error('Failed to load help page script:', error);
     }
@@ -305,7 +305,7 @@ class AdminApp {
   async initElementsPage() {
     try {
       await import('./components/elements.js');
-      console.log('🧩 Elements page script loaded successfully');
+      console.log('Elements page script loaded successfully');
     } catch (error) {
       console.error('Failed to load elements page script:', error);
     }
@@ -486,7 +486,7 @@ class AdminApp {
       switchProvider(provider) {
         this.currentProvider = provider;
         iconManager.switchProvider(provider);
-        console.log(`🎨 Switched to ${provider} icons`);
+        console.log(`Switched to ${provider} icons`);
       },
 
       getIcon(iconName) {

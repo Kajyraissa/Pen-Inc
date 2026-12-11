@@ -31,3 +31,20 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/CustomerController.php';
 
 require_once __DIR__ . '/routes.php';
+
+// Charger la liste des catégories une seule fois dans le navbar
+require_once __DIR__ . '/repositories/CategoryRepository.php';
+require_once __DIR__ . '/services/CategoryService.php';
+
+try {
+    $categoryRepository = new CategoryRepository(Flight::db());
+    $categoryService = new CategoryService($categoryRepository);
+
+    Flight::view()->set(
+        'categoryList',
+        $categoryService->listCategories()
+    );
+} catch (Throwable $exception) {
+    error_log($exception);
+    Flight::halt(500, 'Erreur lors du chargement des catégories.');
+}

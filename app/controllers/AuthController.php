@@ -3,7 +3,7 @@ class AuthController {
 
   public static function showRegister() {
     if (Auth::check()) {
-      Flight::redirect('/customers');
+      Flight::redirect(Auth::landingPath());
       return;
     }
 
@@ -16,7 +16,7 @@ class AuthController {
 
   public static function showLogin() {
     if (Auth::check()) {
-      Flight::redirect('/customers');
+      Flight::redirect(Auth::landingPath());
       return;
     }
 
@@ -28,7 +28,7 @@ class AuthController {
 
   public static function login() {
     if (Auth::check()) {
-      Flight::redirect('/customers');
+      Flight::redirect(Auth::landingPath());
       return;
     }
 
@@ -48,7 +48,7 @@ class AuthController {
     }
 
     Auth::login($user);
-    Flight::redirect('/customers');
+    Flight::redirect(Auth::landingPath());
   }
 
   public static function logout() {

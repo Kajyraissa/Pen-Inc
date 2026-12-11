@@ -5,37 +5,77 @@ $escape = static function ($value): string {
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Détail du client</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
-    <main class="container py-4">
-        <h1 class="mb-4">Détail du client</h1>
-        <div class="row">
+    <?php require __DIR__ . '/../partials/navbar.php'; ?>
+    <main class="container app-main py-4">
 
-            <strong class="col-sm-3">Nom</strong>
-            <p class="col-sm-9"><?= $escape($customer['nom']) ?></p>
+        <div class="container py-4">
 
-            <strong class="col-sm-3">Prénom</strong>
-            <p class="col-sm-9"><?= $escape($customer['prenom']) ?></p>
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h1 class="h4 mb-0">Détail du client</h1>
+                </div>
 
-            <strong class="col-sm-3">Adresse e-mail</strong>
-            <p class="col-sm-9"><?= $escape($customer['email']) ?></p>
+                <div class="card-body p-4">
 
-            <strong class="col-sm-3">Téléphone</strong>
-            <p class="col-sm-9"><?= $escape($customer['telephone']) ?: '—' ?></p>
+                    <div class="row g-4">
 
-            <strong class="col-sm-3">Adresse</strong>
-            <p class="col-sm-9"><?= $escape($customer['addresse']) ?: '—' ?></p>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <small class="text-muted d-block mb-1">Nom</small>
+                                <strong><?= $escape($customer['nom']) ?></strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <small class="text-muted d-block mb-1">Prénom</small>
+                                <strong><?= $escape($customer['prenom']) ?></strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <small class="text-muted d-block mb-1">Adresse e-mail</small>
+                                <strong><?= $escape($customer['email']) ?></strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <small class="text-muted d-block mb-1">Téléphone</small>
+                                <strong><?= $escape($customer['telephone']) ?: '—' ?></strong>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="border rounded p-3">
+                                <small class="text-muted d-block mb-1">Adresse</small>
+                                <strong><?= $escape($customer['addresse']) ?: '—' ?></strong>
+                            </div>
+                        </div>
+
+                        <?php if (Auth::hasRole([2, 3])): ?>
+                            <a class="btn btn-primary" href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier le client</a>
+                            <a class="btn btn-outline-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer le client</a>
+                        <?php endif; ?>
+                        <a class="btn btn-outline-primary" href="/customers">Retour à la liste des clients</a>
+                    
+                    </div>
+                </div>
+            </div>
         </div>
-        <?php if (Auth::hasRole([2, 3])): ?>
-            <a class="btn btn-primary" href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier le client</a>
-            <a class="btn btn-outline-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer le client</a>
-        <?php endif; ?>
-        <a class="btn btn-outline-primary" href="/customers">Retour à la liste des clients</a>
     </main>
+    <?php require __DIR__ . '/../partials/footer.php'; ?>
 </body>
+
 </html>

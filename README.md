@@ -40,8 +40,6 @@ Mot de passe commun : `Demo123!`
 - Déconnexion avec destruction de la session.
 - Protection des pages selon les rôles.
 - Gestion des clients avec pagination.
-- `/users` et `/security` réservés aux administrateurs.
-- `/reports` et `/settings` réservés aux gestionnaires et administrateurs.
 
 ## Routes principales
 - `GET /register` : formulaire d'inscription.
