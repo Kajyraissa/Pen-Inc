@@ -24,6 +24,7 @@ $escape = static function ($value): string {
                 <?php if (Auth::hasRole([2, 3])): ?>
                     <a href="/customers" class="<?= $navigationPath === '/customers' ? 'active' : '' ?>">Clients</a>
                     <a href="/customers/new" class="<?= $navigationPath === '/customers/new' ? 'active' : '' ?>">Ajouter un client</a>
+                    <a href="/orders" class="<?= $navigationPath === '/orders' ? 'active' : '' ?>">Commandes</a>
                 <?php else: ?>
                     <a href="/index" class="<?= $navigationPath === '/index' ? 'active' : '' ?>">Accueil</a>
                 <?php endif; ?>
@@ -76,12 +77,15 @@ $escape = static function ($value): string {
             </ul>
         </div>
         <a href="/products/list">Nos produits</a>
+        <?php if (Auth::hasRole([2, 3])): ?>
+            <a href="/orders" class="<?= $navigationPath === '/orders' ? 'active' : '' ?>">Commandes</a>
+        <?php endif; ?>
     </div>
 
     <div class="header-actions">
         <div class="header-actions">
-            <form class="search" role="search">
-                <input type="search" placeholder="Rechercher un produit..." aria-label="Rechercher un produit">
+            <form class="search" role="search" method="get" action="/products/list">
+                <input type="search" name="q" value="<?= $escape($navigationPath === '/products/list' ? ($_GET['q'] ?? '') : '') ?>" maxlength="100" placeholder="Rechercher un produit..." aria-label="Rechercher un produit">
                 <button type="submit" aria-label="Rechercher"><span class="icon-search" aria-hidden="true"></span></button>
             </form>
 

@@ -57,4 +57,81 @@ class ProductRepository {
 		$sql = "SELECT COUNT(*) FROM product";
 		return (int) $this->pdo->query($sql)->fetchColumn();
 	}
+
+	/** Colonnes triables (clé d'adresse => expression SQL de la liste blanche). */
+	public static function sortableColumns(): array
+	{
+		return [
+			'id' => 'p.id',
+			'nom' => 'p.nom COLLATE NOCASE',
+			'categorie' => 'c.libelle COLLATE NOCASE',
+			'prix' => 'p.prix',
+			'stock' => 'p.stock',
+		];
+	}
+
+	private function buildCriteria(ListParams $params): array
+	{
+		$where = [];
+		$binds = [];
+
+		if ($params->hasSearch()) {
+			$where[] = "(p.nom LIKE :q1 ESCAPE '\\' OR p.description LIKE :q2 ESCAPE '\\' OR c.libelle LIKE :q3 ESCAPE '\\')";
+			$like = $params->likePattern();
+			$binds[':q1'] = $like;
+			$binds[':q2'] = $like;
+			$binds[':q3'] = $like;
+		}
+
+		if ($params->filter('category') !== null) {
+			$where[] = 'p.id_category = :category';
+			$binds[':category'] = $params->filter('category');
+		}
+
+		return [$where === [] ? '' : 'WHERE ' . implode(' AND ', $where), $binds];
+	}
+
+	/** Une page de produits filtrés et triés côté serveur sur l'ensemble des données. */
+	public function search(ListParams $params, int $limit, int $offset): array
+	{
+		[$where, $binds] = $this->buildCriteria($params);
+
+		$sql = "
+			SELECT
+				p.id, p.nom, p.description, p.prix, p.stock, c.libelle AS categorie
+			FROM product p
+			JOIN category c ON p.id_category = c.id
+			$where
+			ORDER BY " . $params->orderBySql('p.id ASC') . "
+			LIMIT :limit OFFSET :offset
+		";
+
+		$stmt = $this->pdo->prepare($sql);
+		foreach ($binds as $name => $value) {
+			$stmt->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+		}
+		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function countSearch(ListParams $params): int
+	{
+		[$where, $binds] = $this->buildCriteria($params);
+
+		$stmt = $this->pdo->prepare("
+			SELECT COUNT(*)
+			FROM product p
+			JOIN category c ON p.id_category = c.id
+			$where
+		");
+		foreach ($binds as $name => $value) {
+			$stmt->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+		}
+		$stmt->execute();
+
+		return (int) $stmt->fetchColumn();
+	}
 }

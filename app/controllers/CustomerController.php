@@ -4,16 +4,17 @@ class CustomerController {
 		Auth::requireLogin();
 
 		try {
-			$page = filter_var(
-				Flight::request()->query->page ?? 1,
-				FILTER_VALIDATE_INT
+			$params = new ListParams(
+				Flight::request()->query->getData(),
+				CustomerRepository::sortableColumns(),
+				'nom',
+				'asc'
 			);
-
-			$page = ($page !== false && $page > 0) ? $page : 1;
 
 			$repository = new CustomerRepository(Flight::db());
 			$service = new CustomerService($repository);
-			$pagination = $service->getCustomerPage($page);
+			$pagination = $service->searchCustomerPage($params);
+			$pagination['params'] = $params;
 
 			Flight::render('users/list', $pagination);
 		} catch (Throwable $exception) {
@@ -81,21 +82,38 @@ class CustomerController {
 			'addresse' => $req->data->addresse ?? '',
 		];
 
+		// Jeton à usage unique : un second envoi du même formulaire est refusé.
+		$tokenOk = FormToken::consume('customer_create', $req->data->form_token ?? '');
+
 		try {
 			$pdo = Flight::db();
 			$userRepository = new UserRepository($pdo);
 			$result = Validator::validateCustomer($input, $userRepository);
 
-			if (!$result['ok']) {
+			if (!$tokenOk || !$result['ok']) {
+				Flight::render('users/create', [
+					'values' => $result['values'],
+					'errors' => $result['errors'],
+					'formError' => $tokenOk ? '' : FormToken::ERROR_MESSAGE,
+				]);
+				return;
+			}
+
+			$service = new CustomerService(new CustomerRepository($pdo));
+			try {
+				$service->createCustomer($result['values'], (string) $input['password']);
+			} catch (PDOException $exception) {
+				// Deux créations simultanées avec le même e-mail : la contrainte UNIQUE tranche.
+				if ($exception->getCode() !== '23000') {
+					throw $exception;
+				}
+				$result['errors']['email'] = 'Cet email est déjà utilisé.';
 				Flight::render('users/create', [
 					'values' => $result['values'],
 					'errors' => $result['errors'],
 				]);
 				return;
 			}
-
-			$service = new CustomerService(new CustomerRepository($pdo));
-			$service->createCustomer($result['values'], (string) $input['password']);
 			Flight::redirect('/customers');
 		} catch (Throwable $exception) {
 			error_log($exception);
@@ -189,6 +207,8 @@ class CustomerController {
 			'addresse' => $req->data->addresse ?? '',
 		];
 
+		$tokenOk = FormToken::consume('customer_edit_' . $customerId, $req->data->form_token ?? '');
+
 		try {
 			$pdo = Flight::db();
 			$customerRepository = new CustomerRepository($pdo);
@@ -208,11 +228,12 @@ class CustomerController {
 				false
 			);
 
-			if (!$result['ok']) {
+			if (!$tokenOk || !$result['ok']) {
 				Flight::render('users/edit', [
 					'customerId' => $customerId,
 					'values' => $result['values'],
 					'errors' => $result['errors'],
+					'formError' => $tokenOk ? '' : FormToken::ERROR_MESSAGE,
 				]);
 				return;
 			}

@@ -1,5 +1,10 @@
 <?php
  
+require_once __DIR__ . '/services/ListParams.php';
+require_once __DIR__ . '/services/FormToken.php';
+require_once __DIR__ . '/repositories/OrderRepository.php';
+require_once __DIR__ . '/services/OrderService.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/repositories/CustomerRepository.php';
 require_once __DIR__ . '/services/CustomerService.php';
 require_once __DIR__ . '/controllers/CustomerController.php';
@@ -32,6 +37,8 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'login']);
 Flight::route('GET /logout', ['AuthController', 'logout']);
+
+Flight::route('GET /orders', ['OrderController', 'index']);
 
 Flight::route('GET /products', ['ProductController', 'index']);
 Flight::route('GET /products/list', ['ProductController', 'liste']);

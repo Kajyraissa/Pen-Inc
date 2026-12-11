@@ -1,6 +1,13 @@
 <?php
 class ProductController {
     public static function index() {
+        // Les liens du menu « Catégories » (/products?category=ID) mènent à la liste filtrée.
+        $category = filter_var(Flight::request()->query->category ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($category !== false) {
+            Flight::redirect('/products/list?category=' . $category);
+            return;
+        }
+
         try {
             $repository = new ProductRepository(Flight::db());
             $service =  new ProductService($repository);
@@ -15,21 +22,23 @@ class ProductController {
 
     public static function liste() {
         try {
-			$page = filter_var(
-				Flight::request()->query->page ?? 1,
-				FILTER_VALIDATE_INT
+			$params = new ListParams(
+				Flight::request()->query->getData(),
+				ProductRepository::sortableColumns(),
+				'id',
+				'asc',
+				['category' => 'int']
 			);
-
-			$page = ($page !== false && $page > 0) ? $page : 1;
 
 			$repository = new ProductRepository(Flight::db());
 			$service = new ProductService($repository);
-			$pagination = $service->getProductPage($page);
+			$pagination = $service->searchProductPage($params);
+			$pagination['params'] = $params;
 
 			Flight::render('product/list', $pagination);
 		} catch (Throwable $exception) {
 			error_log($exception);
-			Flight::halt(500, 'Erreur lors de la récupération des clients.');
+			Flight::halt(500, 'Erreur lors de la récupération des produits.');
 		}
     }
 }

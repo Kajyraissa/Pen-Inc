@@ -20,4 +20,20 @@ class ProductService {
 			'totalPages' => $totalPage,
 		];
 	}
+
+	/** Page de produits avec recherche, filtre catégorie et tri (côté serveur). */
+	public function searchProductPage(ListParams $params, int $nbParPage = 12): array {
+		$totalNb = $this->repo->countSearch($params);
+		$totalPage = max(1, (int) ceil($totalNb / $nbParPage));
+
+		$page = $params->clampPage($totalPage);
+		$offset = ($page - 1) * $nbParPage;
+
+		return [
+			'products' => $this->repo->search($params, $nbParPage, $offset),
+			'totalNb' => $totalNb,
+			'page' => $page,
+			'totalPages' => $totalPage,
+		];
+	}
 }

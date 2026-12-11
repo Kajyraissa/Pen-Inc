@@ -186,4 +186,70 @@ class CustomerRepository
 			throw $exception;
 		}
 	}
+
+	public static function sortableColumns(): array
+	{
+		return [
+			'nom' => 'u.nom COLLATE NOCASE',
+			'prenom' => 'u.prenom COLLATE NOCASE',
+			'email' => 'u.email COLLATE NOCASE',
+			'telephone' => 'u.telephone',
+			'addresse' => 'c.addresse COLLATE NOCASE',
+		];
+	}
+
+	private function buildCriteria(ListParams $params): array
+	{
+		if (!$params->hasSearch()) {
+			return ['', []];
+		}
+
+		$where = "WHERE (u.nom LIKE :q1 ESCAPE '\\' OR u.prenom LIKE :q2 ESCAPE '\\' OR u.email LIKE :q3 ESCAPE '\\'
+			OR u.telephone LIKE :q4 ESCAPE '\\' OR c.addresse LIKE :q5 ESCAPE '\\')";
+		$like = $params->likePattern();
+
+		return [$where, [':q1' => $like, ':q2' => $like, ':q3' => $like, ':q4' => $like, ':q5' => $like]];
+	}
+
+	/** Une page de clients recherchés et triés côté serveur sur l'ensemble des données. */
+	public function search(ListParams $params, int $limit, int $offset): array
+	{
+		[$where, $binds] = $this->buildCriteria($params);
+
+		$stmt = $this->pdo->prepare("
+			SELECT
+				c.id, u.nom, u.prenom, u.email, u.telephone, c.addresse
+			FROM customers c
+			JOIN users u ON c.id_user = u.id
+			$where
+			ORDER BY " . $params->orderBySql('c.id ASC') . "
+			LIMIT :limit OFFSET :offset
+		");
+		foreach ($binds as $name => $value) {
+			$stmt->bindValue($name, $value, PDO::PARAM_STR);
+		}
+		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function countSearch(ListParams $params): int
+	{
+		[$where, $binds] = $this->buildCriteria($params);
+
+		$stmt = $this->pdo->prepare("
+			SELECT COUNT(*)
+			FROM customers c
+			JOIN users u ON c.id_user = u.id
+			$where
+		");
+		foreach ($binds as $name => $value) {
+			$stmt->bindValue($name, $value, PDO::PARAM_STR);
+		}
+		$stmt->execute();
+
+		return (int) $stmt->fetchColumn();
+	}
 }

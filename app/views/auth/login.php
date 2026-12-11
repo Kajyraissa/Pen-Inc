@@ -20,15 +20,18 @@
             <div class="alert alert-danger" role="alert"><?= e($error) ?></div>
           <?php endif; ?>
 
-          <form method="post" action="/login">
+          <form method="post" action="/login" data-form-guard novalidate>
+            <?= FormToken::field('login') ?>
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" type="email" class="form-control" value="<?= e($email ?? '') ?>" required autofocus>
+              <input id="email" name="email" type="email" maxlength="254" autocomplete="username" class="form-control <?= !empty($errors['email']) ? 'is-invalid' : '' ?>" value="<?= e($email ?? '') ?>" required autofocus>
+              <div class="invalid-feedback"><?= e($errors['email'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="password" class="form-label">Mot de passe</label>
-              <input id="password" name="password" type="password" class="form-control" required>
+              <input id="password" name="password" type="password" autocomplete="current-password" class="form-control <?= !empty($errors['password']) ? 'is-invalid' : '' ?>" required>
+              <div class="invalid-feedback"><?= e($errors['password'] ?? '') ?></div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">Se connecter</button>
@@ -43,5 +46,6 @@
   </div>
 </div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>

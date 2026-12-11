@@ -4,6 +4,26 @@ $escape = static function ($value): string {
 };
 $currentPage = (int) ($page ?? 1);
 $totalPages = (int) ($totalPages ?? 1);
+$listPath = '/products/list';
+$toolbar = [
+    'action' => $listPath,
+    'placeholder' => 'Nom, description ou catégorie…',
+    'params' => $params,
+    'filters' => [
+        [
+            'name' => 'category',
+            'label' => 'Catégorie',
+            'type' => 'select',
+            'options' => array_map(static fn($c) => [$c['id'], $c['libelle']], $categoryList ?? []),
+        ],
+    ],
+];
+$sortLinks = [
+    'nom' => 'Nom',
+    'prix' => 'Prix',
+    'stock' => 'Stock',
+    'categorie' => 'Catégorie',
+];
 ?>
 
 <!DOCTYPE html>
@@ -12,9 +32,10 @@ $totalPages = (int) ($totalPages ?? 1);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste des clients</title>
+    <title>Nos produits</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/list-tools.css">
 </head>
 
 <body class="bg-light">
@@ -32,9 +53,31 @@ $totalPages = (int) ($totalPages ?? 1);
             <?php endif; ?>
         </div>
 
+        <?php require __DIR__ . '/../partials/list-toolbar.php'; ?>
+
         <?php if (empty($products)): ?>
-            <p>Aucun produit pour le moment.</p>
+            <?php
+            $emptyParams = $params;
+            $emptyPath = $listPath;
+            $emptyDefault = 'Aucun produit pour le moment.';
+            require __DIR__ . '/../partials/list-empty.php';
+            ?>
         <?php else: ?>
+
+            <p class="list-results-count" aria-label="Tri des produits">
+                Trier par :
+                <?php foreach ($sortLinks as $column => $label): ?>
+                    <?php
+                    $isActive = $params->sort === $column;
+                    $nextDir = ($isActive && $params->dir === 'asc') ? 'desc' : 'asc';
+                    ?>
+                    <a class="sort-link<?= $isActive ? ' is-active' : '' ?>"
+                        href="<?= $escape($params->url($listPath, ['sort' => $column, 'dir' => $nextDir, 'page' => 1])) ?>"
+                        <?= $isActive ? 'aria-current="true"' : '' ?>>
+                        <?= $escape($label) ?><?= $isActive ? ($params->dir === 'asc' ? ' ▲' : ' ▼') : '' ?></a>
+                    <?= $label !== end($sortLinks) ? '·' : '' ?>
+                <?php endforeach; ?>
+            </p>
 
             <div class="product-grid">
                 <?php foreach ($products as $product): ?>
@@ -69,32 +112,18 @@ $totalPages = (int) ($totalPages ?? 1);
         <?php endif; ?>
 
 
-        <?php if ($totalPages > 1): ?>
-            <nav aria-label="pagination-client">
-                <ul class="pagination">
-                    <?php if ($currentPage > 1): ?>
-                        <li class="page-item"><a class="page-link" href="/products/list?page=<?= $currentPage - 1 ?>">Précédent</a></li>
-                    <?php endif; ?>
-
-                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                        <li class="page-item <?= $i === $currentPage ? 'active' : '' ?>">
-                            <?php if ($i === $currentPage): ?>
-                                <span class="page-link" aria-current="page"><?= $i ?></span>
-                            <?php else: ?>
-                                <a class="page-link" href="/products/list?page=<?= $i ?>"><?= $i ?></a>
-                            <?php endif; ?>
-                        </li>
-                    <?php endfor; ?>
-
-                    <?php if ($currentPage < $totalPages): ?>
-                        <li class="page-item"><a class="page-link" href="/products/list?page=<?= $currentPage + 1 ?>">Suivant</a></li>
-                    <?php endif; ?>
-                </ul>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $pagerParams = $params;
+        $pagerPath = $listPath;
+        $pagerPage = $currentPage;
+        $pagerTotal = $totalPages;
+        $pagerLabel = 'pagination-produits';
+        require __DIR__ . '/../partials/list-pagination.php';
+        ?>
 
     </main>
     <?php require __DIR__ . '/../partials/footer.php'; ?>
+    <script src="/js/list-search.js" defer></script>
 </body>
 
 </html>

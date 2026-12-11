@@ -4,7 +4,7 @@ class UserRepository {
   public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
   public function emailExists($email, ?int $excludeUserId = null) {
-    $sql = "SELECT 1 FROM users WHERE email = ?";
+    $sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
     $params = [(string) $email];
 
     if ($excludeUserId !== null) {
@@ -24,7 +24,7 @@ class UserRepository {
              u.id_role, r.libelle AS role_name
       FROM users u
       LEFT JOIN roles r ON r.id = u.id_role
-      WHERE u.email = ?
+      WHERE LOWER(u.email) = LOWER(?)
       LIMIT 1
     ");
     $st->execute([(string)$email]);

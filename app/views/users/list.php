@@ -4,6 +4,13 @@ $escape = static function ($value): string {
 };
 $currentPage = (int) ($page ?? 1);
 $totalPages = (int) ($totalPages ?? 1);
+$listPath = '/customers';
+$toolbar = [
+    'action' => $listPath,
+    'placeholder' => 'Nom, prénom, e-mail, téléphone, adresse…',
+    'params' => $params,
+    'filters' => [],
+];
 ?>
 
 <!DOCTYPE html>
@@ -15,6 +22,7 @@ $totalPages = (int) ($totalPages ?? 1);
     <title>Liste des clients</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/list-tools.css">
 </head>
 
 <body class="bg-light">
@@ -32,18 +40,25 @@ $totalPages = (int) ($totalPages ?? 1);
             <?php endif; ?>
         </div>
 
+        <?php require __DIR__ . '/../partials/list-toolbar.php'; ?>
+
         <?php if (empty($customers)): ?>
-            <p>Aucun client pour le moment.</p>
+            <?php
+            $emptyParams = $params;
+            $emptyPath = $listPath;
+            $emptyDefault = 'Aucun client pour le moment.';
+            require __DIR__ . '/../partials/list-empty.php';
+            ?>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
-                            <th scope="col">Nom</th>
-                            <th scope="col">Prénom</th>
-                            <th scope="col">Adresse e-mail</th>
-                            <th scope="col">Téléphone</th>
-                            <th scope="col">Adresse</th>
+                            <?= $params->sortHeader($listPath, 'nom', 'Nom') ?>
+                            <?= $params->sortHeader($listPath, 'prenom', 'Prénom') ?>
+                            <?= $params->sortHeader($listPath, 'email', 'Adresse e-mail') ?>
+                            <?= $params->sortHeader($listPath, 'telephone', 'Téléphone') ?>
+                            <?= $params->sortHeader($listPath, 'addresse', 'Adresse') ?>
                             <?php if (Auth::hasRole([2, 3])): ?>
                                 <th scope="col">Actions</th>
                             <?php endif; ?>
@@ -71,32 +86,18 @@ $totalPages = (int) ($totalPages ?? 1);
         <?php endif; ?>
 
 
-        <?php if ($totalPages > 1): ?>
-            <nav aria-label="pagination-client">
-                <ul class="pagination">
-                    <?php if ($currentPage > 1): ?>
-                        <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage - 1 ?>">Précédent</a></li>
-                    <?php endif; ?>
-
-                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                        <li class="page-item <?= $i === $currentPage ? 'active' : '' ?>">
-                            <?php if ($i === $currentPage): ?>
-                                <span class="page-link" aria-current="page"><?= $i ?></span>
-                            <?php else: ?>
-                                <a class="page-link" href="/customers?page=<?= $i ?>"><?= $i ?></a>
-                            <?php endif; ?>
-                        </li>
-                    <?php endfor; ?>
-
-                    <?php if ($currentPage < $totalPages): ?>
-                        <li class="page-item"><a class="page-link" href="/customers?page=<?= $currentPage + 1 ?>">Suivant</a></li>
-                    <?php endif; ?>
-                </ul>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $pagerParams = $params;
+        $pagerPath = $listPath;
+        $pagerPage = $currentPage;
+        $pagerTotal = $totalPages;
+        $pagerLabel = 'pagination-client';
+        require __DIR__ . '/../partials/list-pagination.php';
+        ?>
 
     </main>
     <?php require __DIR__ . '/../partials/footer.php'; ?>
+    <script src="/js/list-search.js" defer></script>
 </body>
 
 </html>

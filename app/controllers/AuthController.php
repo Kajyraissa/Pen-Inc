@@ -33,22 +33,42 @@ class AuthController {
     }
 
     $req = Flight::request();
-    $email = strtolower(trim((string)($req->data->email ?? '')));
+    $email = mb_strtolower(trim((string)($req->data->email ?? '')));
     $password = (string)($req->data->password ?? '');
 
-    $repo = new UserRepository(Flight::db());
-    $user = $repo->findByEmail($email);
+    $tokenOk = FormToken::consume('login', $req->data->form_token);
 
-    if (!$user || !password_verify($password, $user['password_hash'])) {
-      Flight::render('auth/login', [
-        'email' => $email,
-        'error' => 'Email ou mot de passe incorrect.'
-      ]);
-      return;
+    // Validation de forme : messages près des champs concernés.
+    $errors = ['email' => '', 'password' => ''];
+    if ($email === '') $errors['email'] = "L'email est obligatoire.";
+    elseif (mb_strlen($email) > Validator::EMAIL_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL))
+      $errors['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
+    if ($password === '') $errors['password'] = "Le mot de passe est obligatoire.";
+
+    $hasFieldErrors = $errors['email'] !== '' || $errors['password'] !== '';
+    $error = '';
+
+    if ($tokenOk && !$hasFieldErrors) {
+      $repo = new UserRepository(Flight::db());
+      $user = $repo->findByEmail($email);
+
+      if ($user && password_verify($password, $user['password_hash'])) {
+        Auth::login($user);
+        Flight::redirect(Auth::landingPath());
+        return;
+      }
+
+      // Message volontairement générique : on ne révèle pas si l'e-mail existe.
+      $error = 'Email ou mot de passe incorrect.';
+    } elseif (!$tokenOk) {
+      $error = FormToken::ERROR_MESSAGE;
     }
 
-    Auth::login($user);
-    Flight::redirect(Auth::landingPath());
+    Flight::render('auth/login', [
+      'email' => $email,
+      'errors' => $errors,
+      'error' => $error
+    ]);
   }
 
   public static function logout() {
@@ -107,21 +127,31 @@ class AuthController {
       'telephone' => $req->data->telephone,
     ];
 
+    // Le jeton est consommé à chaque envoi : un second envoi du même formulaire est refusé.
+    $tokenOk = FormToken::consume('register', $req->data->form_token);
     $res = Validator::validateRegister($input, $repo);
 
-    if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
-      Flight::render('auth/register', [
-        'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-        'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
-      ]);
-      return;
+    if ($res['ok'] && $tokenOk) {
+      try {
+        $svc->register($res['values'], (string)$input['password']);
+        Flight::render('auth/register', [
+          'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
+          'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
+          'success' => true
+        ]);
+        return;
+      } catch (PDOException $e) {
+        // Deux inscriptions simultanées avec le même e-mail : la contrainte UNIQUE tranche.
+        if ($e->getCode() !== '23000') throw $e;
+        $res['ok'] = false;
+        $res['errors']['email'] = "Cet email est déjà utilisé.";
+      }
     }
 
     Flight::render('auth/register', [
       'values' => $res['values'],
       'errors' => $res['errors'],
+      'formError' => $tokenOk ? '' : FormToken::ERROR_MESSAGE,
       'success' => false
     ]);
   }

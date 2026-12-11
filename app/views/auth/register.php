@@ -25,23 +25,27 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
           <?php endif; ?>
 
           <form id="registerForm" method="post" action="/register" novalidate>
-            <div id="formStatus" class="alert d-none"></div>
+            <?php if (!empty($formError)): ?>
+            <div class="alert alert-warning" role="alert"><?= e($formError) ?></div>
+            <?php endif; ?>
+            <?= FormToken::field('register') ?>
+            <div id="formStatus" class="alert d-none" role="status"></div>
 
             <div class="mb-3">
               <label for="nom" class="form-label">Nom</label>
-              <input id="nom" name="nom" class="form-control <?= cls_invalid($errors,'nom') ?>" value="<?= e($values['nom'] ?? '') ?>">
+              <input id="nom" name="nom" maxlength="100" autocomplete="family-name" class="form-control <?= cls_invalid($errors,'nom') ?>" value="<?= e($values['nom'] ?? '') ?>">
               <div class="invalid-feedback" id="nomError"><?= e($errors['nom'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="prenom" class="form-label">Prénom</label>
-              <input id="prenom" name="prenom" class="form-control <?= cls_invalid($errors,'prenom') ?>" value="<?= e($values['prenom'] ?? '') ?>">
+              <input id="prenom" name="prenom" maxlength="100" autocomplete="given-name" class="form-control <?= cls_invalid($errors,'prenom') ?>" value="<?= e($values['prenom'] ?? '') ?>">
               <div class="invalid-feedback" id="prenomError"><?= e($errors['prenom'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>">
+              <input id="email" name="email" type="email" maxlength="254" autocomplete="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>">
               <div class="invalid-feedback" id="emailError"><?= e($errors['email'] ?? '') ?></div>
             </div>
 
@@ -67,6 +71,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
           </form>
 
           <div class="text-center mt-3"><a href="/login">Déjà un compte ? Se connecter</a></div>
+          <script src="/js/form-guard.js" defer></script>
           <script src="/js/validation-ajax.js" defer></script>
         </div>
       </div>

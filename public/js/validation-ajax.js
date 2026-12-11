@@ -73,6 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    // Double envoi : on ignore un second clic tant que le premier est en cours.
+    if (form.dataset.submitting === "1") return;
+    if (window.FormGuard) window.FormGuard.setBusy(form, true);
     clearFeedback();
 
     try {
@@ -84,9 +87,11 @@ document.addEventListener("DOMContentLoaded", () => {
         form.submit();
       } else {
         setStatus("danger", "Veuillez corriger les erreurs.");
+        if (window.FormGuard) window.FormGuard.setBusy(form, false);
       }
     } catch (err) {
       setStatus("warning", err.message || "Une erreur est survenue.");
+      if (window.FormGuard) window.FormGuard.setBusy(form, false);
     }
   });
 

@@ -36,4 +36,20 @@ class CustomerService
 	public function deleteCustomer(int $id): bool {
 		return $this->repo->deleteCustomer($id);
 	}
+
+	/** Page de clients avec recherche et tri (côté serveur). */
+	public function searchCustomerPage(ListParams $params, int $nbParPage = 10): array {
+		$totalNb = $this->repo->countSearch($params);
+		$totalPage = max(1, (int) ceil($totalNb / $nbParPage));
+
+		$page = $params->clampPage($totalPage);
+		$offset = ($page - 1) * $nbParPage;
+
+		return [
+			'customers' => $this->repo->search($params, $nbParPage, $offset),
+			'totalNb' => $totalNb,
+			'page' => $page,
+			'totalPages' => $totalPage,
+		];
+	}
 }
