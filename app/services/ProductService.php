@@ -6,6 +6,21 @@ class ProductService {
 
     public function listProducts(): array { return $this->repo->findTop(); }
 
+	public function getProduct(int $id): ?array
+	{
+		return $this->repo->findProductById($id);
+	}
+
+	public function createProduct(array $values): int
+	{
+		return $this->repo->createProduct($values);
+	}
+
+	public function updateProduct(int $id, array $values): void
+	{
+		$this->repo->updateProduct($id, $values);
+	}
+
     public function getProductPage(int $pageNb, int $nbParPage = 12): array {
 		$totalNb = $this->repo->countAll();
 		$totalPage = max(1, (int) ceil($totalNb / $nbParPage));

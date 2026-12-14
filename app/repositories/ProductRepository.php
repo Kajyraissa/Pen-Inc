@@ -20,6 +20,61 @@ class ProductRepository {
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function findProductById(int $id): ?array
+	{
+		$stmt = $this->pdo->prepare("
+			SELECT
+				p.id, p.nom, p.description, p.prix, p.stock,
+				p.id_category, c.libelle AS categorie
+			FROM product p
+			JOIN category c ON p.id_category = c.id
+			WHERE p.id = :id
+		");
+		$stmt->bindValue(':id', $id, PDO::PARAM_INT);
+		$stmt->execute();
+		$product = $stmt->fetch(PDO::FETCH_ASSOC);
+
+		return $product === false ? null : $product;
+	}
+
+	public function createProduct(array $values): int
+	{
+		$stmt = $this->pdo->prepare("
+			INSERT INTO product (nom, description, id_category, prix, stock)
+			VALUES (:nom, :description, :id_category, :prix, :stock)
+		");
+		$stmt->execute([
+			':nom' => $values['nom'],
+			':description' => $values['description'] !== '' ? $values['description'] : null,
+			':id_category' => $values['id_category'],
+			':prix' => $values['prix'],
+			':stock' => $values['stock'],
+		]);
+
+		return (int) $this->pdo->lastInsertId();
+	}
+
+	public function updateProduct(int $id, array $values): void
+	{
+		$stmt = $this->pdo->prepare("
+			UPDATE product
+			SET nom = :nom,
+				description = :description,
+				id_category = :id_category,
+				prix = :prix,
+				stock = :stock
+			WHERE id = :id
+		");
+		$stmt->execute([
+			':nom' => $values['nom'],
+			':description' => $values['description'] !== '' ? $values['description'] : null,
+			':id_category' => $values['id_category'],
+			':prix' => $values['prix'],
+			':stock' => $values['stock'],
+			':id' => $id,
+		]);
+	}
+
 	public function findTop(): array {
 		$sql = "
 			SELECT

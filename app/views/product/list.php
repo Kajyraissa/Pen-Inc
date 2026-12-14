@@ -49,7 +49,7 @@ $sortLinks = [
                 <?php } ?>
             </h1>
             <?php if (Auth::hasRole([2, 3])): ?>
-                <a class="btn btn-primary" href="/products/new">Ajouter un client</a>
+                <a class="btn btn-primary" href="/products/new">Ajouter un produit</a>
             <?php endif; ?>
         </div>
 

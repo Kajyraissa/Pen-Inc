@@ -42,6 +42,11 @@ Flight::route('GET /orders', ['OrderController', 'index']);
 
 Flight::route('GET /products', ['ProductController', 'index']);
 Flight::route('GET /products/list', ['ProductController', 'liste']);
+Flight::route('GET /products/new', ['ProductController', 'showCreate']);
+Flight::route('POST /products', ['ProductController', 'create']);
+Flight::route('GET /products/@id/edit', ['ProductController', 'showEdit']);
+Flight::route('POST /products/@id/edit', ['ProductController', 'update']);
+Flight::route('GET /products/@id', ['ProductController', 'productDetail']);
  
 Flight::route('GET /', function () {
     Flight::redirect('/products');

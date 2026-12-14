@@ -89,7 +89,7 @@ $escape = static function ($value): string {
                 <button type="submit" aria-label="Rechercher"><span class="icon-search" aria-hidden="true"></span></button>
             </form>
 
-            <a class="icon-link cart" href="#" aria-label="Mon panier"><span class="icon-cart" aria-hidden="true"></span><b>0</b></a>
+            <a class="icon-link cart" href="/orders" aria-label="Mon panier"><span class="icon-cart" aria-hidden="true"></span><b>0</b></a>
 
             <?php if ($navigationUser): ?>
                 <span class="header-user">

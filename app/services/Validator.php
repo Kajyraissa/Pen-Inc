@@ -84,4 +84,69 @@ class Validator {
 
     return $result;
   }
+
+  public static function validateProduct(array $input, array $categories): array {
+    $asString = static fn($value): string => is_scalar($value) ? trim((string) $value) : '';
+    $values = [
+      'nom' => $asString($input['nom'] ?? ''),
+      'description' => $asString($input['description'] ?? ''),
+      'prix' => $asString($input['prix'] ?? ''),
+      'stock' => $asString($input['stock'] ?? ''),
+      'id_category' => $asString($input['id_category'] ?? ''),
+    ];
+    $errors = [
+      'nom' => '',
+      'description' => '',
+      'prix' => '',
+      'stock' => '',
+      'id_category' => '',
+    ];
+
+    if ($values['nom'] === '') {
+      $errors['nom'] = 'Le nom du produit est obligatoire.';
+    } elseif (mb_strlen($values['nom']) > 150) {
+      $errors['nom'] = 'Le nom du produit ne doit pas dépasser 150 caractères.';
+    }
+
+    if (mb_strlen($values['description']) > 2000) {
+      $errors['description'] = 'La description ne doit pas dépasser 2 000 caractères.';
+    }
+
+    if (
+      $values['prix'] === ''
+      || !preg_match('/^\d{1,8}(?:\.\d{1,2})?$/', $values['prix'])
+      || (float) $values['prix'] <= 0
+    ) {
+      $errors['prix'] = 'Le prix doit être un nombre positif avec au plus deux décimales.';
+    }
+
+    $stock = filter_var($values['stock'], FILTER_VALIDATE_INT, [
+      'options' => ['min_range' => 1],
+    ]);
+    if ($stock === false) {
+      $errors['stock'] = 'Le stock doit être un nombre entier supérieur à zéro.';
+    } else {
+      $values['stock'] = $stock;
+    }
+
+    $categoryId = filter_var($values['id_category'], FILTER_VALIDATE_INT, [
+      'options' => ['min_range' => 1],
+    ]);
+    $categoryIds = array_map(static fn($category) => (int) $category['id'], $categories);
+    if ($categoryId === false || !in_array($categoryId, $categoryIds, true)) {
+      $errors['id_category'] = 'Veuillez choisir une catégorie valide.';
+    } else {
+      $values['id_category'] = $categoryId;
+    }
+
+    $ok = true;
+    foreach ($errors as $message) {
+      if ($message !== '') {
+        $ok = false;
+        break;
+      }
+    }
+
+    return ['ok' => $ok, 'errors' => $errors, 'values' => $values];
+  }
 }
